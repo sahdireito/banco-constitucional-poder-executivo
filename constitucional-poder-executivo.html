@@ -1,0 +1,946 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Banco de Questões OAB — Poder Executivo</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  background: #f4f1eb;
+  min-height: 100vh;
+  padding: 2rem 1rem;
+  color: #1a1a1a;
+}
+
+.page-header { max-width: 780px; margin: 0 auto 2rem; }
+
+.tema-badge {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  background: #3C3489;
+  color: #fff;
+  border-radius: 5px;
+  padding: 4px 12px;
+  margin-bottom: 0.75rem;
+}
+
+.page-title { font-size: 26px; font-weight: 800; color: #1a1a1a; line-height: 1.2; margin-bottom: 0.4rem; }
+.page-sub { font-size: 14px; color: #888; }
+
+.score-bar {
+  max-width: 780px;
+  margin: 0 auto 1.5rem;
+  background: #fff;
+  border-radius: 12px;
+  padding: 1rem 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  box-shadow: 0 1px 6px rgba(0,0,0,0.06);
+  flex-wrap: wrap;
+}
+
+.score-item { text-align: center; }
+.score-num { font-size: 22px; font-weight: 800; color: #1a1a1a; line-height: 1; }
+.score-label { font-size: 11px; color: #999; text-transform: uppercase; letter-spacing: 0.06em; margin-top: 2px; }
+.score-num.acertos { color: #3B6D11; }
+.score-num.erros { color: #A32D2D; }
+
+.progress-wrap { flex: 1; min-width: 120px; }
+.progress-track { background: #ede9e0; border-radius: 99px; height: 8px; overflow: hidden; }
+.progress-fill { background: #534AB7; height: 8px; border-radius: 99px; transition: width 0.4s ease; width: 0%; }
+.progress-label { font-size: 12px; color: #aaa; margin-top: 4px; }
+
+.nav-wrap { max-width: 780px; margin: 0 auto 1.5rem; display: flex; flex-wrap: wrap; gap: 6px; }
+
+.nav-btn {
+  width: 38px; height: 38px; border-radius: 8px; border: 1.5px solid #ddd;
+  background: #fff; font-size: 13px; font-weight: 600; color: #888;
+  cursor: pointer; transition: all 0.15s; font-family: inherit;
+  display: flex; align-items: center; justify-content: center;
+}
+.nav-btn:hover { border-color: #AFA9EC; color: #534AB7; }
+.nav-btn.active { border-color: #534AB7; background: #534AB7; color: #fff; }
+.nav-btn.correto { border-color: #639922; background: #EAF3DE; color: #3B6D11; }
+.nav-btn.errado { border-color: #E24B4A; background: #FCEBEB; color: #A32D2D; }
+
+.container { max-width: 780px; margin: 0 auto; }
+
+.q-card {
+  background: #fff; border-radius: 16px; padding: 2rem;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.07); display: none; animation: fadeIn 0.2s ease;
+}
+.q-card.visible { display: block; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+.q-header { display: flex; align-items: center; gap: 10px; margin-bottom: 1rem; flex-wrap: wrap; }
+.q-num { font-size: 12px; font-weight: 700; background: #EEEDFE; color: #3C3489; border-radius: 5px; padding: 4px 10px; }
+.q-exame { font-size: 12px; color: #aaa; }
+.q-titulo { font-size: 17px; font-weight: 700; color: #1a1a1a; margin-bottom: 1rem; line-height: 1.35; }
+
+.enunciado {
+  font-size: 14px; line-height: 1.8; color: #444; border-left: 3px solid #534AB7;
+  padding-left: 1rem; margin-bottom: 1.25rem; background: #faf9f7;
+  border-radius: 0 8px 8px 0; padding: 0.875rem 1rem;
+}
+
+.comando { font-size: 14px; font-weight: 700; color: #534AB7; margin-bottom: 1rem; }
+
+.alternativas { display: flex; flex-direction: column; gap: 9px; margin-bottom: 1.25rem; }
+
+.alt-btn {
+  display: flex; align-items: flex-start; gap: 13px; background: #f8f7f4;
+  border: 1.5px solid #e5e2d9; border-radius: 10px; padding: 13px 15px;
+  cursor: pointer; text-align: left; transition: border-color 0.15s, background 0.15s, transform 0.1s;
+  width: 100%; font-family: inherit;
+}
+.alt-btn:hover:not(:disabled) { border-color: #AFA9EC; background: #EEEDFE; transform: translateX(2px); }
+.alt-btn:disabled { cursor: default; }
+
+.alt-letter {
+  font-size: 12px; font-weight: 700; color: #aaa; width: 22px; height: 22px; min-width: 22px;
+  border-radius: 50%; border: 1.5px solid #ccc; display: flex; align-items: center;
+  justify-content: center; flex-shrink: 0; margin-top: 1px; transition: all 0.15s;
+}
+.alt-text { font-size: 14px; line-height: 1.65; color: #333; }
+
+.alt-btn.correct { background: #EAF3DE; border-color: #639922; }
+.alt-btn.correct .alt-letter { background: #639922; border-color: #639922; color: #fff; }
+.alt-btn.correct .alt-text { color: #27500A; font-weight: 600; }
+
+.alt-btn.wrong { background: #FCEBEB; border-color: #E24B4A; }
+.alt-btn.wrong .alt-letter { background: #E24B4A; border-color: #E24B4A; color: #fff; }
+.alt-btn.wrong .alt-text { color: #791F1F; }
+
+.feedback { display: none; border-radius: 10px; padding: 1rem 1.25rem; font-size: 14px; line-height: 1.75; margin-bottom: 1rem; }
+.feedback.show { display: block; }
+.feedback.acerto { background: #EAF3DE; border: 1px solid #97C459; color: #27500A; }
+.feedback.erro { background: #FCEBEB; border: 1px solid #F09595; color: #791F1F; }
+
+.fundamento-box {
+  display: none; border-radius: 10px; padding: 1rem 1.25rem; font-size: 13px; line-height: 1.8;
+  color: #555; border-left: 3px solid #534AB7; background: #f4f2fd; margin-bottom: 1rem;
+}
+.fundamento-box.show { display: block; }
+.caqui-box {
+  display: none; border-radius: 10px; padding: 1rem 1.25rem; font-size: 13px; line-height: 1.8;
+  color: #5a3e00; border-left: 3px solid #e8a000; background: #fff8e6; margin-bottom: 1rem;
+}
+.caqui-box.show { display: block; }
+.caqui-box h4 { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: #b87300; margin-bottom: 0.6rem; }
+.fundamento-box h4 { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: #534AB7; margin-bottom: 0.6rem; }
+
+.card-actions { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-top: 0.5rem; }
+.btn-group { display: flex; gap: 8px; flex-wrap: wrap; }
+
+.btn {
+  background: transparent; border: 1.5px solid #ddd; border-radius: 8px; padding: 7px 16px;
+  font-size: 13px; font-family: inherit; color: #666; cursor: pointer; transition: all 0.15s; display: none;
+}
+.btn:hover { border-color: #534AB7; color: #534AB7; }
+.btn.show { display: inline-flex; align-items: center; gap: 5px; }
+.btn.purple { border-color: #AFA9EC; color: #534AB7; }
+.btn.caqui { border-color: #e8a000; color: #b87300; }
+.btn.caqui:hover { background: #fff8e6; }
+.btn.purple:hover { background: #EEEDFE; }
+
+.status-text { font-size: 12px; color: #aaa; font-style: italic; }
+
+.pagination { display: flex; align-items: center; justify-content: space-between; margin-top: 1.5rem; gap: 10px; }
+.pg-btn {
+  background: #fff; border: 1.5px solid #ddd; border-radius: 9px; padding: 9px 20px;
+  font-size: 14px; font-weight: 600; font-family: inherit; color: #555; cursor: pointer; transition: all 0.15s;
+}
+.pg-btn:hover { border-color: #534AB7; color: #534AB7; }
+.pg-btn:disabled { opacity: 0.3; cursor: default; }
+.pg-btn.primary { background: #534AB7; border-color: #534AB7; color: #fff; }
+.pg-btn.primary:hover { background: #3C3489; }
+.pg-info { font-size: 13px; color: #aaa; }
+
+@media (max-width: 600px) {
+  body { padding: 1rem 0.75rem; }
+  .q-card { padding: 1.25rem; }
+  .page-title { font-size: 20px; }
+  .score-bar { gap: 1rem; }
+}
+</style>
+</head>
+<body>
+
+<div class="page-header">
+  <span class="tema-badge">📌 Banco de Questões OAB</span>
+  <h1 class="page-title">Constitucional — Poder Executivo</h1>
+  <p class="page-sub">26 questões — Arts. 76 a 91, CF/88 · Estilo FGV</p>
+</div>
+
+<div class="score-bar">
+  <div class="score-item"><div class="score-num" id="sc-total">0</div><div class="score-label">Respondidas</div></div>
+  <div class="score-item"><div class="score-num acertos" id="sc-acertos">0</div><div class="score-label">Acertos</div></div>
+  <div class="score-item"><div class="score-num erros" id="sc-erros">0</div><div class="score-label">Erros</div></div>
+  <div class="progress-wrap">
+    <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+    <div class="progress-label" id="progress-label">0 de 26 respondidas</div>
+  </div>
+</div>
+
+<div class="nav-wrap" id="nav-wrap"></div>
+
+<div class="container" id="questions-container"></div>
+
+<div class="container">
+  <div class="pagination">
+    <button class="pg-btn" id="btn-prev" onclick="navPage(-1)">← Anterior</button>
+    <span class="pg-info" id="pg-info">1 de 26</span>
+    <button class="pg-btn primary" id="btn-next" onclick="navPage(1)">Próxima →</button>
+  </div>
+</div>
+
+<script>
+const QUESTOES = [
+{
+  num: 1,
+  exame: "",
+  titulo: "Eleição do Presidente e do Vice-Presidente",
+  enunciado: "Nas eleições presidenciais, dois candidatos concorrem ao cargo, cada um com seu respectivo vice registrado na mesma chapa. No primeiro turno, nenhum deles atinge a maioria absoluta dos votos válidos.",
+  comando: "Considerando o art. 77 da CF/88, assinale a alternativa correta.",
+  gabarito: "B",
+  alternativas: {
+    A: "Será considerado eleito o candidato que obtiver a maioria simples dos votos, ainda que computados os votos em branco e nulos.",
+    B: "Não obtida a maioria absoluta dos votos válidos (excluídos brancos e nulos) no primeiro turno, deve haver segundo turno entre os dois candidatos mais votados.",
+    C: "A eleição do Presidente independe da eleição do Vice-Presidente, podendo o eleitor votar separadamente em cada um deles.",
+    D: "Não havendo maioria absoluta, cabe ao Congresso Nacional escolher o Presidente entre os candidatos mais votados, dispensando-se novo turno de votação popular."
+  },
+  feedbacks: {
+    A: "Incorreta. O critério é maioria absoluta dos votos válidos, excluídos os brancos e nulos — não maioria simples computando esses votos.",
+    B: "Correta! O art. 77, §2º e §3º, CF/88 prevê que será eleito quem obtiver maioria absoluta de votos válidos; não havendo essa maioria, concorrem em segundo turno os dois candidatos mais votados.",
+    C: "Incorreta. O art. 77, §1º, CF/88 estabelece que a eleição do Presidente importa a do Vice-Presidente com ele registrado — é uma chapa única, não votos separados.",
+    D: "Incorreta. Não há essa eleição indireta pelo Congresso no processo eleitoral ordinário — o segundo turno é decidido por novo pleito popular."
+  },
+  fundamento: "Art. 77, §§1º a 3º, CF/88.",
+  caqui: "Presidente e Vice sempre andam juntos na urna — é voto de chapa, não voto separado. E o critério de vitória é maioria absoluta dos votos válidos; sem isso, tem segundo turno entre os dois primeiros colocados, sempre pelo voto popular direto."
+},
+{
+  num: 2,
+  exame: "",
+  titulo: "Posse e Duração do Mandato",
+  enunciado: "Um candidato é eleito Presidente da República no pleito de 2026, ao final do processo eleitoral.",
+  comando: "Considerando os arts. 78 e 82 da CF/88 (com a redação da EC 111/2021), assinale a alternativa correta.",
+  gabarito: "A",
+  alternativas: {
+    A: "O Presidente eleito tomará posse em sessão do Congresso Nacional, em 5 de janeiro do ano seguinte, prestando o compromisso de manter, defender e cumprir a Constituição, e seu mandato terá duração de quatro anos.",
+    B: "A posse do Presidente eleito ocorre perante o Supremo Tribunal Federal, sem necessidade de qualquer compromisso formal, e o mandato tem duração de cinco anos.",
+    C: "O Presidente eleito toma posse trinta dias após a proclamação do resultado eleitoral, independentemente da data, e o mandato tem duração de quatro anos.",
+    D: "A posse do Presidente eleito ocorre sempre em 1º de janeiro do ano seguinte à eleição, data que permanece inalterada desde a Constituição de 1988."
+  },
+  feedbacks: {
+    A: "Correta! O art. 78, CF/88 determina a posse em sessão do Congresso Nacional, com o compromisso de manter, defender e cumprir a Constituição; o art. 82, CF/88, na redação da EC 111/2021, fixa o início do mandato em 5 de janeiro do ano seguinte à eleição (regra aplicável a partir das eleições de 2026), com duração de 4 anos.",
+    B: "Incorreta. A posse não é perante o STF, e sim perante o Congresso Nacional, com compromisso formal; o mandato é de 4 anos, não 5.",
+    C: "Incorreta. A data da posse é fixa (5 de janeiro) — não é um prazo móvel de 30 dias após a proclamação do resultado.",
+    D: "Incorreta. Essa era a redação anterior à EC 111/2021. Desde a emenda, a data passou a ser 5 de janeiro, aplicável a partir das eleições de 2026 — não é mais 1º de janeiro."
+  },
+  fundamento: "Arts. 78 e 82, CF/88 (redação do art. 82 dada pela EC 111/2021, art. 5º — aplicável a partir das eleições de 2026).",
+  caqui: "Atenção com essa pegadinha de atualização: até a eleição de 2022, a posse era em 1º de janeiro. A EC 111/2021 mudou a data para 5 de janeiro, mas essa mudança só passou a valer a partir das eleições de 2026 — então o Presidente eleito em 2022 ainda tomou posse em 1º/1/2023, e ficará até a posse do sucessor, em 5/1/2027. Muito material de estudo por aí ainda não foi atualizado com essa mudança — fique atento à data certa: hoje, é 5 de janeiro."
+},
+{
+  num: 3,
+  exame: "",
+  titulo: "Substituição e Sucessão do Presidente",
+  enunciado: "O Presidente da República viaja ao exterior por curto período, em missão oficial, permanecendo temporariamente fora do exercício do cargo.",
+  comando: "Considerando o art. 79 da CF/88, assinale a alternativa correta.",
+  gabarito: "C",
+  alternativas: {
+    A: "Nesse caso, o cargo de Presidente fica vago até seu retorno, aplicando-se as regras de vacância do art. 81, CF/88.",
+    B: "Nesse caso, assume o Presidente da Câmara dos Deputados, por ser o primeiro da linha sucessória prevista na Constituição.",
+    C: "Nesse caso, o Vice-Presidente substitui o Presidente no caso de impedimento, e o sucede em caso de vaga.",
+    D: "Nesse caso, os Ministros de Estado assumem colegiadamente a direção do Poder Executivo até o retorno do Presidente."
+  },
+  feedbacks: {
+    A: "Incorreta. Impedimento temporário (como viagem oficial) não é hipótese de vacância do cargo — é apenas substituição temporária pelo Vice.",
+    B: "Incorreta. O Presidente da Câmara só entra na linha sucessória se também o Vice-Presidente estiver impedido ou o cargo estiver vago — não é o primeiro a assumir em impedimento simples do Presidente.",
+    C: "Correta! O art. 79, CF/88 prevê que o Vice-Presidente substitui o Presidente em caso de impedimento (situação temporária) e o sucede em caso de vaga (situação definitiva).",
+    D: "Incorreta. Não há direção colegiada por Ministros — a substituição é individual, pelo Vice-Presidente."
+  },
+  fundamento: "Art. 79, CF/88.",
+  caqui: "Duas palavras-chave para não confundir: substituir (impedimento temporário — o Presidente volta) e suceder (vaga definitiva — o Presidente não volta mais, por morte, renúncia, cassação etc.). Em ambos os casos, quem entra primeiro é o Vice."
+},
+{
+  num: 4,
+  exame: "",
+  titulo: "Vacância Simultânea de Presidente e Vice",
+  enunciado: "Em uma situação hipotética e extrema, tanto o cargo de Presidente quanto o de Vice-Presidente da República ficam vagos simultaneamente.",
+  comando: "Considerando o art. 80 da CF/88, assinale a alternativa correta.",
+  gabarito: "D",
+  alternativas: {
+    A: "Assume automaticamente o Presidente do Supremo Tribunal Federal, por ser a mais alta autoridade do Poder Judiciário.",
+    B: "Assume automaticamente o Presidente do Senado Federal, por representar os Estados-membros da Federação.",
+    C: "Realiza-se imediatamente nova eleição direta para ambos os cargos, sem qualquer substituição provisória.",
+    D: "Serão sucessivamente chamados ao exercício da Presidência o Presidente da Câmara dos Deputados, o Presidente do Senado Federal e o Presidente do Supremo Tribunal Federal."
+  },
+  feedbacks: {
+    A: "Incorreta. O Presidente do STF só assume depois dos Presidentes da Câmara e do Senado, nessa ordem — não é o primeiro da linha.",
+    B: "Incorreta. O primeiro a ser chamado é o Presidente da Câmara dos Deputados, não o do Senado.",
+    C: "Incorreta. Antes da nova eleição (que segue as regras do art. 81), há a substituição provisória pela linha sucessória do art. 80.",
+    D: "Correta! O art. 80, CF/88 estabelece a ordem: Presidente da Câmara dos Deputados, depois Presidente do Senado Federal, e por fim Presidente do Supremo Tribunal Federal."
+  },
+  fundamento: "Art. 80, CF/88.",
+  caqui: "Decore a ordem na sigla 'CSS': Câmara, Senado, Supremo. É a linha sucessória para quando faltam, ao mesmo tempo, Presidente E Vice — situação de dupla vacância."
+},
+{
+  num: 5,
+  exame: "",
+  titulo: "Nova Eleição em Caso de Vacância",
+  enunciado: "O cargo de Presidente e o de Vice-Presidente da República vagam simultaneamente faltando um ano e meio para o fim do mandato.",
+  comando: "Considerando o art. 81, CF/88, assinale a alternativa correta.",
+  gabarito: "A",
+  alternativas: {
+    A: "Como a vacância ocorreu nos últimos dois anos do mandato, far-se-á eleição indireta para ambos os cargos, trinta dias depois da última vaga, pelo Congresso Nacional, na forma da lei.",
+    B: "Independentemente do momento da vacância, a eleição será sempre direta, realizada noventa dias depois da última vaga.",
+    C: "Como a vacância ocorreu nos últimos dois anos do mandato, o cargo permanece vago até o final do mandato originalmente previsto, sem qualquer nova eleição.",
+    D: "A eleição, indireta ou direta, é sempre decidida discricionariamente pelo Congresso Nacional, independentemente do tempo restante de mandato."
+  },
+  feedbacks: {
+    A: "Correta! O art. 81, §1º, CF/88 prevê que, vagando os cargos de Presidente e Vice-Presidente nos últimos dois anos do mandato, a eleição para ambos os cargos será feita pelo Congresso Nacional, na forma da lei, trinta dias depois da última vaga (eleição indireta).",
+    B: "Incorreta. A eleição direta (noventa dias) é a regra para vacância nos DOIS PRIMEIROS anos do mandato; nos últimos dois anos, a eleição é indireta.",
+    C: "Incorreta. Há sim previsão de nova eleição (indireta, nesse caso) — o cargo não fica vago até o fim do mandato original.",
+    D: "Incorreta. Não há discricionariedade — a Constituição fixa objetivamente o critério: eleição direta nos dois primeiros anos, indireta nos dois últimos."
+  },
+  fundamento: "Art. 81, caput e §1º, CF/88.",
+  caqui: "Regra de bolso: vacância nos DOIS PRIMEIROS anos → eleição DIRETA, 90 dias depois. Vacância nos DOIS ÚLTIMOS anos → eleição INDIRETA (pelo Congresso), 30 dias depois. Guarde a combinação certa: 'primeiros = direta/90 dias' e 'últimos = indireta/30 dias' — a banca adora trocar esses números entre si."
+},
+{
+  num: 6,
+  exame: "",
+  titulo: "Mandato dos Eleitos em Eleição Suplementar",
+  enunciado: "Após a vacância simultânea dos cargos de Presidente e Vice-Presidente, novos titulares são eleitos pelas vias constitucionalmente previstas.",
+  comando: "Considerando o art. 81, §3º, CF/88, assinale a alternativa correta.",
+  gabarito: "B",
+  alternativas: {
+    A: "Os novos eleitos cumprirão mandato completo de quatro anos, independentemente do tempo já decorrido do mandato original.",
+    B: "Os novos eleitos deverão completar apenas o período restante dos seus antecessores, e não um novo mandato de quatro anos.",
+    C: "Os novos eleitos terão mandato de dois anos, prazo fixo estabelecido especificamente para essas hipóteses de vacância.",
+    D: "A Constituição não disciplina a duração do mandato dos eleitos nessas eleições suplementares, cabendo à lei ordinária federal defini-la livremente."
+  },
+  feedbacks: {
+    A: "Incorreta. Não é mandato novo e completo de 4 anos — é apenas o tempo que faltava para completar o mandato original.",
+    B: "Correta! O art. 81, §3º, CF/88 prevê que os eleitos, seja pela via direta ou indireta, deverão completar o período de seus antecessores — não um mandato integral novo.",
+    C: "Incorreta. Não há prazo fixo de dois anos — o prazo é sempre o que restava do mandato original, que pode variar.",
+    D: "Incorreta. A própria Constituição já disciplina expressamente essa duração no §3º do art. 81."
+  },
+  fundamento: "Art. 81, §3º, CF/88.",
+  caqui: "Quem assume por vacância não 'zera o relógio' — só termina de rodar o tempo que faltava do mandato de quem saiu. Faz sentido: eleições presidenciais têm calendário fixo, então não daria para o novo eleito emendar mais 4 anos por cima."
+},
+{
+  num: 7,
+  exame: "",
+  titulo: "Ausência do País sem Licença",
+  enunciado: "O Presidente da República deseja realizar viagem particular ao exterior, com duração prevista de vinte dias, sem solicitar qualquer autorização prévia.",
+  comando: "Considerando o art. 83 da CF/88, assinale a alternativa correta.",
+  gabarito: "D",
+  alternativas: {
+    A: "A viagem é livre, pois a Constituição não impõe qualquer restrição a viagens de natureza particular, apenas às de caráter oficial.",
+    B: "A viagem depende de autorização do Vice-Presidente da República, que assumirá interinamente o cargo durante a ausência.",
+    C: "A viagem é permitida por até trinta dias sem necessidade de licença, prazo que só se reduz para missões oficiais.",
+    D: "O Presidente não poderá, sem licença do Congresso Nacional, ausentar-se do País por período superior a quinze dias, sob pena de perda do cargo."
+  },
+  feedbacks: {
+    A: "Incorreta. A restrição constitucional não distingue viagem oficial de particular — vale para qualquer ausência do país por mais de 15 dias.",
+    B: "Incorreta. A autorização exigida é do Congresso Nacional, não do Vice-Presidente.",
+    C: "Incorreta. O prazo sem necessidade de licença é de 15 dias, não 30.",
+    D: "Correta! O art. 83, CF/88 exige licença do Congresso Nacional para ausência do País por período superior a 15 dias, sob pena de perda do cargo."
+  },
+  fundamento: "Art. 83, CF/88.",
+  caqui: "15 dias é o limite livre — depois disso, o Presidente (e também o Vice) precisa de autorização do Congresso Nacional para viajar, sob pena de, literalmente, perder o cargo. É uma das raras hipóteses de perda de mandato por conduta tão objetiva e simples."
+},
+{
+  num: 8,
+  exame: "",
+  titulo: "Atribuições Privativas do Presidente — Sanção e Veto",
+  enunciado: "Um projeto de lei aprovado pelo Congresso Nacional é enviado ao Presidente da República para as providências finais do processo legislativo.",
+  comando: "Considerando o art. 84 da CF/88, assinale a alternativa correta.",
+  gabarito: "A",
+  alternativas: {
+    A: "Compete privativamente ao Presidente da República sancionar, promulgar e fazer publicar as leis, bem como vetar projetos de lei, total ou parcialmente.",
+    B: "A sanção presidencial é ato meramente cerimonial, sem qualquer efeito jurídico sobre a vigência da lei aprovada pelo Congresso.",
+    C: "O veto presidencial, uma vez aposto, é definitivo e insuscetível de apreciação pelo Congresso Nacional.",
+    D: "A promulgação das leis compete exclusivamente ao Presidente do Congresso Nacional, e não ao Presidente da República."
+  },
+  feedbacks: {
+    A: "Correta! O art. 84, IV e V, CF/88 atribui ao Presidente da República, privativamente, sancionar, promulgar e fazer publicar as leis, bem como vetar projetos de lei, total ou parcialmente.",
+    B: "Incorreta. A sanção tem efeito jurídico relevante — é o ato pelo qual o Presidente concorda com o projeto aprovado, dando início à sua transformação em lei.",
+    C: "Incorreta. O veto pode ser apreciado e derrubado pelo Congresso Nacional, por maioria absoluta, em sessão conjunta (art. 66, §4º, CF).",
+    D: "Incorreta. A promulgação compete ao Presidente da República; ao Presidente do Congresso (ou de suas Casas) cabe promulgar apenas em hipóteses excepcionais de omissão presidencial (art. 66, §§ 3º e 7º)."
+  },
+  fundamento: "Art. 84, IV e V, CF/88.",
+  caqui: "O ciclo final do processo legislativo passa pelo Presidente: ele pode sancionar (concordar) e promulgar, ou vetar (discordar), total ou parcialmente. Mas o veto não é a palavra final — o Congresso pode derrubá-lo depois, por maioria absoluta em sessão conjunta."
+},
+{
+  num: 9,
+  exame: "",
+  titulo: "Delegação de Atribuições Presidenciais",
+  enunciado: "O Presidente da República deseja delegar a prática de determinados atos administrativos a auxiliares diretos, para maior agilidade na gestão federal.",
+  comando: "Considerando o art. 84, parágrafo único, da CF/88, assinale a alternativa correta.",
+  gabarito: "C",
+  alternativas: {
+    A: "O Presidente pode delegar livremente qualquer uma de suas atribuições privativas, sem qualquer limitação constitucional quanto ao objeto ou ao delegatário.",
+    B: "A Constituição veda qualquer forma de delegação de atribuições do Presidente da República, por se tratar de competências personalíssimas.",
+    C: "O Presidente da República poderá delegar as atribuições mencionadas nos incisos VI, XII e XXV, primeira parte, do art. 84, aos Ministros de Estado, ao Procurador-Geral da República ou ao Advogado-Geral da União, observados os limites da delegação.",
+    D: "A delegação de atribuições presidenciais só pode ser feita a Governadores de Estado, nunca a Ministros de Estado ou ao Procurador-Geral da República."
+  },
+  feedbacks: {
+    A: "Incorreta. A delegação é restrita a hipóteses específicas (incisos VI, XII e XXV, primeira parte), não a qualquer atribuição do art. 84.",
+    B: "Incorreta. A própria Constituição prevê expressamente a possibilidade de delegação, nas hipóteses do parágrafo único do art. 84.",
+    C: "Correta! O art. 84, parágrafo único, CF/88 permite a delegação das atribuições dos incisos VI (organização/funcionamento da administração federal), XII (indulto/comutação de penas) e XXV, primeira parte, aos Ministros de Estado, ao PGR ou ao AGU.",
+    D: "Incorreta. A delegação é justamente para Ministros de Estado, PGR ou AGU — não para Governadores de Estado, que sequer integram a estrutura federal direta do Executivo."
+  },
+  fundamento: "Art. 84, parágrafo único, CF/88.",
+  caqui: "A delegação não é um cheque em branco — só vale para três hipóteses específicas (organização da administração federal, indulto/comutação de penas, e parte do inciso XXV), e só pode ir para três destinatários: Ministros de Estado, PGR ou AGU. Fora dessas hipóteses, a atribuição continua sendo exclusivamente do Presidente."
+},
+{
+  num: 10,
+  exame: "",
+  titulo: "Crimes de Responsabilidade — Autorização da Câmara",
+  enunciado: "Um cidadão apresenta denúncia contra o Presidente da República por suposto crime de responsabilidade.",
+  comando: "Considerando os arts. 51, I, e 86, caput, da CF/88, assinale a alternativa correta.",
+  gabarito: "B",
+  alternativas: {
+    A: "A denúncia segue diretamente ao Senado Federal, que decide sozinho sobre o recebimento e o julgamento, sem qualquer participação da Câmara dos Deputados.",
+    B: "Compete privativamente à Câmara dos Deputados autorizar, por dois terços de seus membros, a instauração de processo contra o Presidente da República; admitida a acusação, ele será submetido a julgamento perante o Senado Federal (crimes de responsabilidade) ou o STF (crimes comuns).",
+    C: "A autorização da Câmara dos Deputados exige apenas maioria simples dos membros presentes à sessão, sem quórum qualificado.",
+    D: "O julgamento por crime de responsabilidade compete ao Supremo Tribunal Federal, e não ao Senado Federal, em qualquer hipótese."
+  },
+  feedbacks: {
+    A: "Incorreta. O processo passa antes pela Câmara dos Deputados, que precisa autorizar sua instauração por 2/3 dos membros — o Senado não decide sozinho, nem recebe a denúncia diretamente.",
+    B: "Correta! O art. 51, I, CF/88 atribui à Câmara a competência privativa de autorizar, por 2/3, a instauração do processo; o art. 86, caput, CF/88 determina que, admitida a acusação, o Presidente será julgado pelo Senado (crimes de responsabilidade) ou pelo STF (crimes comuns).",
+    C: "Incorreta. O quórum exigido é qualificado: 2/3 dos membros da Câmara, não maioria simples dos presentes.",
+    D: "Incorreta. Crimes de responsabilidade são julgados pelo Senado Federal; o STF julga os crimes comuns."
+  },
+  fundamento: "Arts. 51, I, e 86, caput, CF/88.",
+  caqui: "Duas etapas, dois órgãos diferentes: primeiro a Câmara 'abre a porta' (autoriza, por 2/3); depois, dependendo do tipo de crime, o julgamento vai para o Senado (responsabilidade — viés político) ou para o STF (crime comum — viés penal)."
+},
+{
+  num: 11,
+  exame: "",
+  titulo: "Suspensão das Funções Presidenciais",
+  enunciado: "Instaurado o processo por crime de responsabilidade contra o Presidente da República pelo Senado Federal, discute-se o efeito desse ato sobre o exercício de suas funções.",
+  comando: "Considerando o art. 86, §1º, II, da CF/88, assinale a alternativa correta.",
+  gabarito: "A",
+  alternativas: {
+    A: "O Presidente ficará suspenso de suas funções, nos crimes de responsabilidade, após a instauração do processo pelo Senado Federal.",
+    B: "O Presidente jamais pode ser afastado de suas funções antes do julgamento final, ainda que o processo já tenha sido formalmente instaurado.",
+    C: "A suspensão das funções, nos crimes de responsabilidade, depende de decisão do STF, e não do Senado Federal.",
+    D: "A suspensão das funções, quando ocorre, é definitiva e não comporta prazo de retomada, ainda que o julgamento não seja concluído."
+  },
+  feedbacks: {
+    A: "Correta! O art. 86, §1º, II, CF/88 prevê que, nos crimes de responsabilidade, o Presidente fica suspenso de suas funções após a instauração do processo pelo Senado Federal.",
+    B: "Incorreta. Há, sim, previsão de afastamento (suspensão) antes do julgamento final, justamente a partir da instauração do processo.",
+    C: "Incorreta. Nos crimes de responsabilidade, quem instaura o processo (e, com isso, gera a suspensão) é o Senado Federal, não o STF.",
+    D: "Incorreta. Há prazo: se decorridos 180 dias sem julgamento, cessa o afastamento, sem prejuízo do regular prosseguimento do processo (art. 86, §2º)."
+  },
+  fundamento: "Art. 86, §1º, II, e §2º, CF/88.",
+  caqui: "A suspensão não é eterna nem automática desde o início — ela só começa quando o processo é efetivamente instaurado (pelo Senado, nos crimes de responsabilidade; ou quando o STF recebe a denúncia, nos crimes comuns), e tem um teto de 180 dias, depois do qual o Presidente volta a exercer suas funções, mesmo que o processo continue."
+},
+{
+  num: 12,
+  exame: "",
+  titulo: "Imunidade Material Temporária do Presidente",
+  enunciado: "Durante seu mandato, o Presidente da República é alvo de investigação por suposto ato praticado antes da posse, sem qualquer relação com o exercício de suas funções presidenciais.",
+  comando: "Considerando o art. 86, §4º, da CF/88, assinale a alternativa correta.",
+  gabarito: "D",
+  alternativas: {
+    A: "O Presidente pode ser normalmente processado e julgado durante o mandato, por qualquer fato, relacionado ou não ao exercício de suas funções.",
+    B: "A imunidade do art. 86, §4º, CF/88 é permanente, protegendo o ex-Presidente indefinidamente após o fim do mandato, mesmo por atos estranhos às funções.",
+    C: "A imunidade material do Presidente abrange qualquer autoridade pública, e não apenas o titular do cargo de Presidente da República.",
+    D: "O Presidente da República, na vigência de seu mandato, não pode ser responsabilizado por atos estranhos ao exercício de suas funções — trata-se de imunidade temporária, limitada ao período do mandato."
+  },
+  feedbacks: {
+    A: "Incorreta. Justamente o contrário: durante o mandato, o Presidente tem proteção quanto a atos estranhos ao exercício das funções presidenciais — não pode ser responsabilizado por eles nesse período.",
+    B: "Incorreta. A imunidade é temporária, limitada à vigência do mandato — após seu término, cessa a proteção, podendo o ex-Presidente responder normalmente por atos estranhos às funções.",
+    C: "Incorreta. Essa imunidade específica do art. 86, §4º, é prerrogativa do Presidente da República, não se estendendo automaticamente a outras autoridades.",
+    D: "Correta! O art. 86, §4º, CF/88 estabelece que o Presidente, na vigência do mandato, não pode ser responsabilizado por atos estranhos ao exercício de suas funções — imunidade material temporária, que dura apenas enquanto ele ocupa o cargo."
+  },
+  fundamento: "Art. 86, §4º, CF/88.",
+  caqui: "Não confunda: essa imunidade não apaga o ato, só congela a responsabilização enquanto durar o mandato. Terminado o mandato, o ex-Presidente pode ser processado normalmente por aquilo que fez fora do exercício das funções — a proteção é temporária, não perdão definitivo."
+},
+{
+  num: 13,
+  exame: "",
+  titulo: "Prisão do Presidente da República",
+  enunciado: "O Presidente da República responde a processo por infração penal comum perante o STF, ainda sem sentença condenatória proferida.",
+  comando: "Considerando o art. 86, §3º, da CF/88, assinale a alternativa correta.",
+  gabarito: "B",
+  alternativas: {
+    A: "O Presidente pode ser preso preventivamente a qualquer momento durante o processo, inclusive antes de sentença condenatória, como qualquer outro réu.",
+    B: "Enquanto não sobrevier sentença condenatória, nas infrações comuns, o Presidente da República não estará sujeito a prisão.",
+    C: "A vedação à prisão do Presidente se estende a qualquer momento de seu mandato, mesmo após sentença condenatória transitada em julgado.",
+    D: "A vedação à prisão do Presidente aplica-se apenas às infrações penais comuns de menor potencial ofensivo, não a crimes graves."
+  },
+  feedbacks: {
+    A: "Incorreta. É exatamente o oposto: o Presidente não pode ser preso antes de sentença condenatória, nas infrações comuns — diferente do regime geral aplicável aos demais réus.",
+    B: "Correta! O art. 86, §3º, CF/88 é expresso: enquanto não sobrevier sentença condenatória, nas infrações comuns, o Presidente da República não estará sujeito a prisão.",
+    C: "Incorreta. A vedação vale até a sentença condenatória; depois dela, a prisão pode ocorrer normalmente, conforme o regime penal aplicável.",
+    D: "Incorreta. A vedação não distingue gravidade do crime — vale para infrações comuns em geral, enquanto não houver sentença condenatória."
+  },
+  fundamento: "Art. 86, §3º, CF/88.",
+  caqui: "É outra camada de proteção, distinta da imunidade material do §4º: aqui, mesmo respondendo a processo por crime comum, o Presidente só pode ser preso DEPOIS de condenado — nunca antes, nem preventivamente, nem temporariamente. Isso é bem diferente do regime dos demais cidadãos."
+},
+{
+  num: 14,
+  exame: "",
+  titulo: "Ministros de Estado — Requisitos",
+  enunciado: "O Presidente da República deseja nomear um cidadão de 19 anos, brasileiro nato, para o cargo de Ministro de Estado.",
+  comando: "Considerando o art. 87, caput, da CF/88, assinale a alternativa correta.",
+  gabarito: "C",
+  alternativas: {
+    A: "A nomeação é válida, pois a Constituição não exige idade mínima para o cargo de Ministro de Estado.",
+    B: "A nomeação é válida, desde que o candidato tenha concluído curso superior em Direito ou Administração Pública.",
+    C: "A nomeação não pode ocorrer, pois os Ministros de Estado devem ser brasileiros maiores de 21 anos e no exercício dos direitos políticos.",
+    D: "A nomeação é vedada apenas a brasileiros naturalizados, sendo irrelevante a idade para brasileiros natos."
+  },
+  feedbacks: {
+    A: "Incorreta. Há sim exigência de idade mínima expressa: 21 anos.",
+    B: "Incorreta. Não há exigência de formação acadêmica específica para o cargo de Ministro de Estado.",
+    C: "Correta! O art. 87, caput, CF/88 exige que os Ministros de Estado sejam brasileiros (natos ou naturalizados, ressalvadas as exceções constitucionais de cargos privativos de brasileiro nato) maiores de 21 anos e no exercício dos direitos políticos — o candidato de 19 anos não preenche o requisito etário.",
+    D: "Incorreta. A vedação por idade se aplica a qualquer brasileiro, nato ou naturalizado — o requisito dos 21 anos não distingue entre eles."
+  },
+  fundamento: "Art. 87, caput, CF/88.",
+  caqui: "Os requisitos para Ministro de Estado são simples e objetivos: ser brasileiro, ter pelo menos 21 anos, e estar no gozo dos direitos políticos. Não há exigência de formação superior nem de experiência prévia específica — é cargo de confiança política do Presidente, dentro desses limites."
+},
+{
+  num: 15,
+  exame: "",
+  titulo: "Conselho da República — Natureza e Composição",
+  enunciado: "O Presidente da República deseja consultar um órgão constitucional antes de tomar decisão sobre questão relevante para a estabilidade das instituições democráticas.",
+  comando: "Considerando os arts. 89 e 90 da CF/88, assinale a alternativa correta.",
+  gabarito: "A",
+  alternativas: {
+    A: "O Conselho da República é órgão superior de consulta do Presidente da República, competindo-lhe pronunciar-se, entre outras hipóteses, sobre intervenção federal, estado de defesa, estado de sítio e questões relevantes para a estabilidade das instituições democráticas.",
+    B: "O Conselho da República é órgão deliberativo, cujas manifestações vinculam obrigatoriamente as decisões do Presidente da República.",
+    C: "O Conselho da República é composto exclusivamente por Ministros de Estado, sem participação de autoridades de outros Poderes.",
+    D: "O Conselho da República é órgão do Poder Judiciário, vinculado administrativamente ao Supremo Tribunal Federal."
+  },
+  feedbacks: {
+    A: "Correta! O art. 89, CF/88 define o Conselho da República como órgão superior de consulta do Presidente, e o art. 90 lista suas competências, incluindo pronunciar-se sobre intervenção federal, estado de defesa, estado de sítio e questões relevantes para a estabilidade das instituições democráticas.",
+    B: "Incorreta. O Conselho da República é órgão consultivo, não deliberativo — suas manifestações orientam, mas não vinculam obrigatoriamente a decisão final do Presidente.",
+    C: "Incorreta. A composição é mista: inclui o Vice-Presidente, Presidentes da Câmara e do Senado, líderes partidários, o Ministro da Justiça e cidadãos indicados por diferentes órgãos — não é composta só por Ministros de Estado.",
+    D: "Incorreta. O Conselho da República está vinculado ao Poder Executivo, como órgão de consulta do Presidente — não integra o Poder Judiciário."
+  },
+  fundamento: "Arts. 89 e 90, CF/88.",
+  caqui: "O Conselho da República é um 'órgão de conselho', literalmente — ele opina, orienta, mas quem decide continua sendo o Presidente. Sua composição é plural, reunindo representantes de diferentes esferas (Executivo, Legislativo e sociedade civil, via cidadãos indicados), justamente para dar uma visão mais ampla em temas de estabilidade institucional."
+},
+{
+  num: 16,
+  exame: "",
+  titulo: "Conselho de Defesa Nacional — Finalidade",
+  enunciado: "O Presidente da República avalia questão relacionada à soberania nacional e à defesa do Estado democrático, antes de tomar decisões estratégicas na área de segurança.",
+  comando: "Considerando o art. 91 da CF/88, assinale a alternativa correta.",
+  gabarito: "B",
+  alternativas: {
+    A: "O órgão competente para essa consulta é o Conselho da República, que reúne exclusivamente autoridades civis.",
+    B: "O Conselho de Defesa Nacional é órgão de consulta do Presidente da República nos assuntos relacionados à soberania nacional e à defesa do Estado democrático, integrado, entre outros, pelos Comandantes da Marinha, do Exército e da Aeronáutica.",
+    C: "O Conselho de Defesa Nacional tem competência deliberativa exclusiva sobre declaração de guerra, dispensando qualquer participação do Congresso Nacional.",
+    D: "O Conselho de Defesa Nacional é composto unicamente pelos três Comandantes das Forças Armadas, sem qualquer autoridade civil em sua composição."
+  },
+  feedbacks: {
+    A: "Incorreta. Para assuntos de soberania nacional e defesa do Estado democrático, o órgão específico é o Conselho de Defesa Nacional, não o Conselho da República.",
+    B: "Correta! O art. 91, caput, CF/88 define o Conselho de Defesa Nacional como órgão de consulta do Presidente nos assuntos de soberania nacional e defesa do Estado democrático, com composição que inclui os Comandantes da Marinha, do Exército e da Aeronáutica, além de autoridades civis (Vice-Presidente, Presidentes da Câmara e do Senado, Ministros da Justiça/Segurança, Defesa, Relações Exteriores e Planejamento).",
+    C: "Incorreta. O Conselho de Defesa Nacional é órgão de CONSULTA, não de decisão final — e a declaração de guerra depende de autorização do Congresso Nacional (art. 84, XIX, CF).",
+    D: "Incorreta. A composição é mista, reunindo tanto os Comandantes das Forças Armadas quanto autoridades civis do alto escalão do governo."
+  },
+  fundamento: "Art. 91, CF/88.",
+  caqui: "Pense na diferença de foco entre os dois conselhos: o Conselho da República olha mais para a estabilidade institucional e democrática em geral; o Conselho de Defesa Nacional é focado especificamente em soberania e defesa — por isso reúne os três Comandantes das Forças Armadas na composição, algo que não acontece no Conselho da República."
+},
+{
+  num: 17,
+  exame: "",
+  titulo: "Nomeação de Ministros do STF",
+  enunciado: "O Presidente da República deseja nomear um jurista para o cargo de Ministro do Supremo Tribunal Federal.",
+  comando: "Considerando o art. 84, XIV, c/c o art. 52, III, 'a', da CF/88, assinale a alternativa correta.",
+  gabarito: "D",
+  alternativas: {
+    A: "A nomeação é ato exclusivo e discricionário do Presidente da República, sem necessidade de qualquer aprovação de outro órgão.",
+    B: "A nomeação depende de aprovação da Câmara dos Deputados, por se tratar de órgão de representação popular direta.",
+    C: "A nomeação depende de aprovação conjunta da Câmara dos Deputados e do Senado Federal, em sessão bicameral.",
+    D: "A nomeação dos Ministros do STF compete ao Presidente da República, após aprovação prévia pelo Senado Federal, por maioria absoluta e votação secreta."
+  },
+  feedbacks: {
+    A: "Incorreta. Há necessidade de aprovação prévia do Senado Federal — não é ato discricionário isolado do Presidente.",
+    B: "Incorreta. A aprovação prévia é do Senado Federal, não da Câmara dos Deputados.",
+    C: "Incorreta. Não há sessão bicameral conjunta para essa aprovação — é competência privativa do Senado Federal.",
+    D: "Correta! O art. 84, XIV, CF/88 atribui ao Presidente a nomeação dos Ministros do STF, após aprovação pelo Senado Federal (art. 52, III, 'a', CF), que se dá por maioria absoluta e votação secreta, conforme disciplina regimental."
+  },
+  fundamento: "Art. 84, XIV, c/c art. 52, III, 'a', CF/88.",
+  caqui: "É um processo de 'freios e contrapesos' clássico: o Presidente escolhe (indica), mas quem confirma é o Senado — por maioria absoluta, em votação secreta. Esse modelo se repete para outras nomeações importantes previstas no art. 84, XIV (PGR, dirigentes do Banco Central etc.)."
+},
+{
+  num: 18,
+  exame: "",
+  titulo: "Indulto e Comutação de Penas",
+  enunciado: "O Presidente da República pretende conceder indulto a determinado grupo de condenados, como medida de política criminal.",
+  comando: "Considerando o art. 84, XII, da CF/88, assinale a alternativa correta.",
+  gabarito: "A",
+  alternativas: {
+    A: "Compete privativamente ao Presidente da República conceder indulto e comutar penas, com audiência, se necessário, dos órgãos instituídos em lei.",
+    B: "A concessão de indulto é competência exclusiva do Poder Judiciário, vedada a participação do Presidente da República nessa matéria.",
+    C: "O indulto depende sempre de prévia aprovação do Congresso Nacional, por maioria absoluta, antes de sua concessão pelo Presidente.",
+    D: "A comutação de penas é ato vedado pela Constituição Federal, sendo o indulto a única forma de clemência admitida pelo ordenamento brasileiro."
+  },
+  feedbacks: {
+    A: "Correta! O art. 84, XII, CF/88 atribui privativamente ao Presidente da República a competência para conceder indulto e comutar penas, podendo ouvir, se necessário, os órgãos instituídos em lei.",
+    B: "Incorreta. É justamente uma competência do Poder Executivo (Presidente), não do Judiciário.",
+    C: "Incorreta. Não há exigência de aprovação prévia do Congresso Nacional para o indulto — é ato privativo do Presidente.",
+    D: "Incorreta. A comutação de penas é expressamente admitida, ao lado do indulto, no mesmo dispositivo constitucional."
+  },
+  fundamento: "Art. 84, XII, CF/88.",
+  caqui: "Indulto e comutação são formas de clemência que ficam nas mãos do Presidente — pode ouvir órgãos técnicos antes, se achar necessário, mas a decisão final é dele, sem precisar de aprovação prévia do Congresso."
+},
+{
+  num: 19,
+  exame: "",
+  titulo: "Estado de Defesa e Estado de Sítio",
+  enunciado: "Diante de grave instabilidade institucional, o Presidente da República avalia a necessidade de decretar medida excepcional de defesa do Estado.",
+  comando: "Considerando o art. 84, IX, da CF/88, assinale a alternativa correta.",
+  gabarito: "C",
+  alternativas: {
+    A: "A decretação de estado de defesa e de estado de sítio compete ao Congresso Nacional, cabendo ao Presidente apenas executar a medida já decretada.",
+    B: "A decretação dessas medidas é ato exclusivo e incondicionado do Presidente, sem qualquer participação posterior do Congresso Nacional.",
+    C: "Compete privativamente ao Presidente da República decretar o estado de defesa e o estado de sítio, atos que, no entanto, dependem de posterior submissão ao Congresso Nacional e da prévia oitiva dos Conselhos da República e de Defesa Nacional.",
+    D: "O estado de sítio pode ser decretado diretamente pelo Presidente, sem qualquer controle posterior, mas o estado de defesa depende sempre de autorização prévia do Congresso Nacional."
+  },
+  feedbacks: {
+    A: "Incorreta. A decretação em si é competência privativa do Presidente (art. 84, IX), não do Congresso.",
+    B: "Incorreta. Há, sim, participação do Congresso Nacional — a medida decretada deve ser submetida a ele, que pode aprovar, suspender ou rejeitar, conforme os arts. 136 e 137, CF.",
+    C: "Correta! O art. 84, IX, CF/88 atribui ao Presidente a competência privativa para decretar o estado de defesa e o estado de sítio; os arts. 136 e 137, CF, exigem a oitiva prévia dos Conselhos da República e de Defesa Nacional, e submissão posterior ao Congresso Nacional.",
+    D: "Incorreta. Ambas as medidas (defesa e sítio) seguem lógica semelhante quanto à necessidade de controle do Congresso, com nuances de procedimento entre uma e outra, mas nenhuma delas é isenta de controle congressual."
+  },
+  fundamento: "Art. 84, IX, CF/88 c/c arts. 136 e 137, CF/88.",
+  caqui: "O Presidente decreta, mas não decide sozinho e nem fica sem controle: antes, precisa ouvir os dois Conselhos (República e Defesa Nacional); depois, precisa submeter ao Congresso Nacional, que fiscaliza a medida. É um mecanismo de freios e contrapesos aplicado justamente às situações mais delicadas de exceção constitucional."
+},
+{
+  num: 20,
+  exame: "",
+  titulo: "Medida Provisória",
+  enunciado: "Diante de situação que entende urgente e relevante, o Presidente da República deseja adotar medida com força de lei, sem aguardar a tramitação ordinária do processo legislativo.",
+  comando: "Considerando o art. 62 da CF/88, assinale a alternativa correta.",
+  gabarito: "B",
+  alternativas: {
+    A: "A medida provisória é ato exclusivo do Congresso Nacional, cabendo ao Presidente apenas sancioná-la posteriormente.",
+    B: "Em caso de relevância e urgência, o Presidente da República poderá adotar medidas provisórias, com força de lei, devendo submetê-las de imediato ao Congresso Nacional.",
+    C: "A medida provisória, uma vez editada, tem vigência permanente, independentemente de qualquer apreciação posterior do Congresso Nacional.",
+    D: "A edição de medidas provisórias independe dos requisitos de relevância e urgência, bastando juízo de conveniência política do Presidente."
+  },
+  feedbacks: {
+    A: "Incorreta. A medida provisória é editada pelo próprio Presidente da República — não é ato do Congresso Nacional.",
+    B: "Correta! O art. 62, caput, CF/88 permite ao Presidente adotar medidas provisórias, com força de lei, em caso de relevância e urgência, devendo submetê-las de imediato ao Congresso Nacional.",
+    C: "Incorreta. A medida provisória tem vigência imediata, mas perde eficácia se não for convertida em lei dentro do prazo constitucional (60 dias, prorrogável por mais 60) — não é permanente por si só.",
+    D: "Incorreta. Relevância e urgência são requisitos constitucionais expressos e cumulativos para a edição de medida provisória, sujeitos a controle."
+  },
+  fundamento: "Art. 62, CF/88.",
+  caqui: "A MP é uma ferramenta de urgência do Executivo, mas com corda curta: tem que ser relevante E urgente (os dois requisitos, juntos), já nasce com força de lei, mas precisa ser aprovada pelo Congresso dentro do prazo (60+60 dias) para não perder a validade."
+},
+{
+  num: 21,
+  exame: "",
+  titulo: "Crimes de Responsabilidade — Bens Jurídicos Protegidos",
+  enunciado: "A Constituição Federal elenca, de forma exemplificativa, os bens jurídicos cuja violação pelo Presidente da República pode configurar crime de responsabilidade.",
+  comando: "Considerando o art. 85 da CF/88, assinale a alternativa correta.",
+  gabarito: "C",
+  alternativas: {
+    A: "Os crimes de responsabilidade são exclusivamente aqueles tipificados no Código Penal comum, sem regramento constitucional específico.",
+    B: "O rol do art. 85, CF/88 é taxativo e autoaplicável, dispensando qualquer lei especial para definição dos crimes e do processo respectivo.",
+    C: "São crimes de responsabilidade os atos do Presidente da República que atentem contra a Constituição Federal e, especialmente, contra bens jurídicos como a existência da União, o livre exercício dos Poderes, a probidade administrativa e o cumprimento das leis e das decisões judiciais, entre outros, definidos em lei especial quanto aos tipos e ao processo.",
+    D: "Os crimes de responsabilidade só podem ser cometidos pelo Presidente da República, não se aplicando a nenhuma outra autoridade prevista na Constituição."
+  },
+  feedbacks: {
+    A: "Incorreta. Os crimes de responsabilidade são figura própria, distinta dos crimes comuns do Código Penal, com regramento constitucional e infraconstitucional específico.",
+    B: "Incorreta. O art. 85, parágrafo único, CF/88 remete expressamente à lei especial (Lei 1.079/1950) para definir os tipos e regular o processo e julgamento.",
+    C: "Correta! O art. 85, CF/88 elenca, de forma exemplificativa, os bens jurídicos protegidos (existência da União, livre exercício dos Poderes, segurança interna, probidade administrativa, lei orçamentária, exercício de direitos políticos/individuais/sociais, cumprimento das leis e decisões judiciais), remetendo à lei especial a definição dos tipos e do processo.",
+    D: "Incorreta. A Constituição também prevê crimes de responsabilidade para outras autoridades, como Ministros de Estado, Governadores e outros agentes políticos, em dispositivos próprios."
+  },
+  fundamento: "Art. 85, caput, incisos e parágrafo único, CF/88.",
+  caqui: "O art. 85 é mais um 'guarda-chuva' de valores protegidos do que uma lista fechada de condutas específicas — quem desce ao detalhe de cada tipo e do rito processual é a lei especial (Lei 1.079/1950). A Constituição dá a moldura; a lei especial preenche o quadro."
+},
+{
+  num: 22,
+  exame: "",
+  titulo: "Caso Combinado: Impedimento Temporário e Ausência do País",
+  enunciado: "O Presidente da República viaja ao exterior em missão oficial por vinte e cinco dias, sem solicitar qualquer licença ao Congresso Nacional. Durante esse período, o Vice-Presidente exerce a Presidência.",
+  comando: "Considerando os arts. 79 e 83 da CF/88, assinale a alternativa correta.",
+  gabarito: "D",
+  alternativas: {
+    A: "A situação é regular em todos os aspectos, pois o Vice-Presidente sempre pode substituir o Presidente durante viagens ao exterior, independentemente de qualquer outra formalidade.",
+    B: "A ausência do Presidente por mais de quinze dias sem licença do Congresso não gera qualquer consequência jurídica, desde que o Vice-Presidente assuma a substituição.",
+    C: "O Vice-Presidente não poderia substituir o Presidente nessa hipótese, pois a substituição só é cabível em caso de vacância definitiva do cargo.",
+    D: "Embora a substituição pelo Vice-Presidente esteja correta (art. 79, CF), a ausência do País por mais de quinze dias sem licença do Congresso Nacional sujeita o Presidente à perda do cargo, nos termos do art. 83, CF/88."
+  },
+  feedbacks: {
+    A: "Incorreta. A substituição pelo Vice está correta em si, mas a ausência de licença do Congresso para viagem superior a 15 dias é uma irregularidade autônoma, com consequência jurídica própria.",
+    B: "Incorreta. Há, sim, consequência jurídica expressa: perda do cargo, conforme o art. 83, CF/88 — a substituição pelo Vice não sana essa irregularidade.",
+    C: "Incorreta. A substituição pelo Vice-Presidente é cabível justamente em casos de impedimento temporário, como uma viagem ao exterior — não é hipótese exclusiva de vacância definitiva.",
+    D: "Correta! Combinando os dois artigos: a substituição pelo Vice-Presidente durante a viagem está correta (art. 79); mas a falta de licença do Congresso para ausência superior a 15 dias é uma violação autônoma, sujeitando o Presidente à perda do cargo (art. 83)."
+  },
+  fundamento: "Arts. 79 e 83, CF/88.",
+  caqui: "Duas regras que caminham juntas, mas resolvem problemas diferentes: uma cuida de quem administra o país enquanto o Presidente está fora (o Vice, normalmente); a outra cuida de uma formalidade specific — pedir licença ao Congresso para viagens longas. A substituição correta pelo Vice não conserta a falta da licença."
+},
+{
+  num: 23,
+  exame: "",
+  titulo: "Atribuições dos Ministros de Estado",
+  enunciado: "Um Ministro de Estado pratica ato normativo com o objetivo de dar cumprimento a lei, orientar a execução de política pública em sua pasta e referendar decreto presidencial correlato.",
+  comando: "Considerando o art. 87, parágrafo único, da CF/88, assinale a alternativa correta.",
+  gabarito: "B",
+  alternativas: {
+    A: "Ministros de Estado não podem expedir instruções para execução de leis, decretos e regulamentos, competência exclusiva do Presidente da República.",
+    B: "Compete aos Ministros de Estado, entre outras atribuições, exercer a orientação, coordenação e supervisão dos órgãos e entidades da administração federal na área de sua competência, referendar atos e decretos assinados pelo Presidente, e expedir instruções para a execução das leis, decretos e regulamentos.",
+    C: "O referendo ministerial é ato meramente decorativo, sem qualquer relevância jurídica para a validade dos decretos presidenciais.",
+    D: "Ministros de Estado não têm competência para apresentar relatório anual de sua gestão ao Presidente da República."
+  },
+  feedbacks: {
+    A: "Incorreta. Expedir instruções para execução de leis, decretos e regulamentos é justamente uma das atribuições típicas dos Ministros de Estado, prevista no art. 87, parágrafo único, CF/88.",
+    B: "Correta! O art. 87, parágrafo único, CF/88 lista essas atribuições dos Ministros: orientação/coordenação/supervisão dos órgãos na sua área, referendo de atos e decretos presidenciais, expedição de instruções, e apresentação de relatório anual, entre outras.",
+    C: "Incorreta. O referendo ministerial tem relevância jurídica — é elemento formal de determinados atos presidenciais nas áreas de competência dos respectivos Ministérios.",
+    D: "Incorreta. A apresentação de relatório anual sobre sua gestão no Ministério também está prevista entre as atribuições do art. 87, parágrafo único, CF/88."
+  },
+  fundamento: "Art. 87, parágrafo único, CF/88.",
+  caqui: "O Ministro de Estado não é apenas um assessor decorativo — ele tem atribuições constitucionais próprias: comanda sua pasta, referenda os atos do Presidente relacionados a ela, expede instruções e presta contas com relatório anual. É peça-chave na engrenagem da administração federal."
+},
+{
+  num: 24,
+  exame: "",
+  titulo: "Composição do Conselho da República",
+  enunciado: "Discute-se a composição do Conselho da República, órgão superior de consulta do Presidente da República.",
+  comando: "Considerando o art. 89 da CF/88, assinale a alternativa correta.",
+  gabarito: "A",
+  alternativas: {
+    A: "Integram o Conselho da República, entre outros membros, o Vice-Presidente da República, o Presidente da Câmara dos Deputados, o Presidente do Senado Federal, os líderes da maioria e da minoria em cada Casa do Congresso Nacional, o Ministro da Justiça e cidadãos brasileiros natos indicados na forma constitucional.",
+    B: "O Conselho da República é composto exclusivamente por Ministros de Estado indicados livremente pelo Presidente da República, sem qualquer critério constitucional de composição.",
+    C: "Integram o Conselho da República apenas membros do Poder Judiciário, com a finalidade de assegurar imparcialidade técnica nas consultas realizadas.",
+    D: "A composição do Conselho da República é definida exclusivamente por lei ordinária, sem qualquer previsão constitucional específica sobre seus integrantes."
+  },
+  feedbacks: {
+    A: "Correta! O art. 89, CF/88 lista a composição do Conselho da República, incluindo o Vice-Presidente, os Presidentes da Câmara e do Senado, líderes de maioria e minoria em ambas as Casas, o Ministro da Justiça e seis cidadãos brasileiros natos (indicados por diferentes órgãos, com mandato de três anos, vedada a recondução).",
+    B: "Incorreta. A composição não é livre nem restrita a Ministros de Estado — é definida constitucionalmente, reunindo autoridades de diferentes esferas e cidadãos indicados.",
+    C: "Incorreta. O Conselho da República não é composto por membros do Judiciário — é órgão vinculado à consulta do Poder Executivo, com composição predominantemente política.",
+    D: "Incorreta. A composição está prevista diretamente na própria Constituição Federal (art. 89), não sendo matéria deixada à lei ordinária."
+  },
+  fundamento: "Art. 89, CF/88.",
+  caqui: "A composição do Conselho da República é desenhada para ser plural: autoridades do topo do Legislativo (Câmara e Senado, com maioria e minoria), o Ministro da Justiça representando o Executivo, o Vice-Presidente, e cidadãos indicados por diferentes órgãos, com mandato fixo de 3 anos, sem recondução — um desenho pensado para trazer diversidade de vozes numa consulta sobre estabilidade institucional."
+},
+{
+  num: 25,
+  exame: "",
+  titulo: "Panorama: Substituição, Sucessão e Vacância",
+  enunciado: "Um candidato ao Exame de Ordem organiza mentalmente as diferentes hipóteses de afastamento do Presidente da República previstas na Constituição.",
+  comando: "Assinale a alternativa que resume corretamente o regime dos arts. 79 a 81 da CF/88.",
+  gabarito: "C",
+  alternativas: {
+    A: "Impedimento e vacância são sinônimos na Constituição, gerando sempre a mesma consequência jurídica: nova eleição imediata.",
+    B: "A linha sucessória (Câmara, Senado, STF) se aplica em qualquer hipótese de ausência do Presidente, ainda que o Vice-Presidente esteja plenamente apto a substituí-lo.",
+    C: "O Vice-Presidente substitui o Presidente em caso de impedimento temporário e o sucede em caso de vaga definitiva; havendo vacância simultânea de Presidente e Vice, assume a linha sucessória (Câmara, Senado, STF); e a nova eleição será direta (90 dias) se a vacância ocorrer nos dois primeiros anos do mandato, ou indireta, pelo Congresso (30 dias), se ocorrer nos dois últimos anos.",
+    D: "Não há distinção constitucional entre vacância nos dois primeiros ou nos dois últimos anos do mandato, sendo a eleição sempre direta, em qualquer momento."
+  },
+  feedbacks: {
+    A: "Incorreta. Impedimento (temporário) e vacância (definitiva) são situações distintas, com regimes jurídicos próprios — não são sinônimos.",
+    B: "Incorreta. A linha sucessória (Câmara, Senado, STF) só entra em cena quando FALTAM tanto o Presidente quanto o Vice — não em qualquer ausência simples do Presidente, que é resolvida pela substituição do Vice.",
+    C: "Correta! Resume corretamente todo o sistema: substituição (Vice, impedimento) x sucessão (Vice, vaga definitiva) x linha sucessória tripla (dupla vacância) x critério de nova eleição conforme o momento do mandato (dois primeiros anos = direta/90 dias; dois últimos anos = indireta/30 dias).",
+    D: "Incorreta. Há distinção expressa conforme o momento da vacância — direta nos dois primeiros anos, indireta nos dois últimos."
+  },
+  fundamento: "Arts. 79, 80 e 81, CF/88.",
+  caqui: "Esse é o mapa completo das hipóteses de afastamento: primeiro, veja se é impedimento (temporário, Vice substitui) ou vaga (definitiva, Vice sucede); se faltarem os dois ao mesmo tempo, entra a linha sucessória CSS (Câmara, Senado, Supremo); e, para a nova eleição, o relógio do mandato decide o método — direta nos dois primeiros anos, indireta nos dois últimos."
+},
+{
+  num: 26,
+  exame: "",
+  titulo: "Panorama Geral — Poder Executivo",
+  enunciado: "Fechando a revisão do tema, um candidato organiza o esqueleto constitucional completo do Poder Executivo federal.",
+  comando: "Assinale a alternativa que resume corretamente o regime constitucional do Poder Executivo (arts. 76 a 91, CF/88).",
+  gabarito: "B",
+  alternativas: {
+    A: "O Poder Executivo é exercido isoladamente pelo Presidente da República, sem qualquer auxílio de Ministros de Estado ou órgãos de consulta.",
+    B: "O Poder Executivo é exercido pelo Presidente, auxiliado pelos Ministros de Estado; o Presidente e o Vice são eleitos em chapa única, por maioria absoluta (com possível segundo turno); a substituição/sucessão segue regras específicas conforme a natureza (temporária ou definitiva) do afastamento; as atribuições privativas do Presidente estão no art. 84, algumas delegáveis; a responsabilização do Presidente segue regime especial (crimes comuns perante o STF, crimes de responsabilidade perante o Senado, com imunidades formal e material temporárias); e os Conselhos da República e de Defesa Nacional são órgãos de consulta, não de deliberação vinculante.",
+    C: "As competências do Presidente da República são idênticas às dos Ministros de Estado, não havendo hierarquia ou distinção de atribuições entre eles.",
+    D: "Os Conselhos da República e de Defesa Nacional têm poder deliberativo vinculante sobre as decisões do Presidente, substituindo-o em matérias de sua competência."
+  },
+  feedbacks: {
+    A: "Incorreta. O art. 76, CF/88 já prevê expressamente o auxílio dos Ministros de Estado — não é exercício isolado.",
+    B: "Correta! Resume todo o sistema constitucional do Poder Executivo: estrutura básica (art. 76), eleição (art. 77), posse e mandato (arts. 78 e 82), substituição/sucessão/vacância (arts. 79-81), atribuições e delegação (art. 84), responsabilização e imunidades (arts. 85-86), Ministros (arts. 87-88), e os dois Conselhos consultivos (arts. 89-91).",
+    C: "Incorreta. Há clara hierarquia: o Presidente é o Chefe do Poder Executivo, com atribuições privativas próprias; os Ministros atuam como auxiliares, com atribuições distintas e subordinadas.",
+    D: "Incorreta. Os Conselhos são órgãos de CONSULTA, sem poder deliberativo vinculante — jamais substituem a decisão do Presidente."
+  },
+  fundamento: "Arts. 76 a 91, CF/88.",
+  caqui: "Fechando com o esqueleto completo: quem exerce (Presidente + Ministros), como se chega lá (eleição em chapa, maioria absoluta), o que acontece se falta (substituição/sucessão/linha sucessória), o que o Presidente pode fazer sozinho (art. 84, com hipóteses delegáveis), como ele responde por crimes (regime especial com imunidades temporárias) e quem o aconselha sem decidir por ele (os dois Conselhos). Domine essa estrutura e a maioria das questões sobre Poder Executivo cai tranquilamente."
+}
+];
+
+let current = 0;
+const estado = Array(QUESTOES.length).fill(null);
+
+function init() {
+  const nav = document.getElementById('nav-wrap');
+  const container = document.getElementById('questions-container');
+
+  QUESTOES.forEach((q, i) => {
+    const nb = document.createElement('button');
+    nb.className = 'nav-btn' + (i === 0 ? ' active' : '');
+    nb.textContent = i + 1;
+    nb.onclick = () => goTo(i);
+    nb.id = 'nav-' + i;
+    nav.appendChild(nb);
+
+    const card = document.createElement('div');
+    card.className = 'q-card' + (i === 0 ? ' visible' : '');
+    card.id = 'card-' + i;
+    card.innerHTML = buildCard(q, i);
+    container.appendChild(card);
+  });
+
+  updatePagination();
+  updateScore();
+}
+
+function buildCard(q, i) {
+  const alts = Object.entries(q.alternativas).map(([letra, texto]) =>
+    `<button class="alt-btn" onclick="responder(${i}, '${letra}', this)" data-letra="${letra}">
+      <span class="alt-letter">${letra}</span>
+      <span class="alt-text">${texto}</span>
+    </button>`
+  ).join('');
+
+  return `
+    <div class="q-header">
+      <span class="q-num">Questão ${q.num}</span>
+      ${q.exame ? `<span class="q-exame">${q.exame}</span>` : ''}
+    </div>
+    <h2 class="q-titulo">${q.titulo}</h2>
+    <div class="enunciado">${q.enunciado}</div>
+    <p class="comando">${q.comando}</p>
+    <div class="alternativas" id="alts-${i}">${alts}</div>
+    <div class="feedback" id="fb-${i}"></div>
+    <div class="fundamento-box" id="fund-${i}">
+      <h4>📖 Fundamento legal</h4>
+      ${q.fundamento}
+    </div>
+    <div class="caqui-box" id="caqui-${i}">
+      <h4>🍊 Explicação didática do Professor Caqui</h4>
+      ${q.caqui}
+    </div>
+    <div class="card-actions">
+      <div class="btn-group">
+        <button class="btn purple" id="btn-fund-${i}" onclick="toggleFund(${i})">Ver fundamento legal</button>
+        <button class="btn caqui" id="btn-caqui-${i}" onclick="toggleCaqui(${i})">Explicação do Prof. Caqui</button>
+        <button class="btn" id="btn-reset-${i}" onclick="resetQ(${i})">↺ Tentar novamente</button>
+      </div>
+      <span class="status-text" id="status-${i}"></span>
+    </div>
+  `;
+}
+
+function responder(idx, letra, btn) {
+  if (estado[idx] !== null) return;
+  estado[idx] = letra;
+
+  const q = QUESTOES[idx];
+  const alts = document.querySelectorAll(`#alts-${idx} .alt-btn`);
+  alts.forEach(b => {
+    b.disabled = true;
+    if (b.dataset.letra === q.gabarito) b.classList.add('correct');
+    if (b.dataset.letra === letra && letra !== q.gabarito) b.classList.add('wrong');
+  });
+
+  const acertou = letra === q.gabarito;
+  const fb = document.getElementById('fb-' + idx);
+  fb.className = 'feedback show ' + (acertou ? 'acerto' : 'erro');
+  fb.innerHTML = `<strong>${acertou ? '✓ Correta!' : '✗ Incorreta.'}</strong> ${q.feedbacks[letra]}`;
+
+  document.getElementById('status-' + idx).textContent = acertou ? 'Acerto!' : 'Gabarito: ' + q.gabarito;
+  document.getElementById('btn-reset-' + idx).className = 'btn show';
+  document.getElementById('btn-fund-' + idx).className = 'btn purple show';
+  document.getElementById('btn-caqui-' + idx).className = 'btn caqui show';
+
+  const navBtn = document.getElementById('nav-' + idx);
+  navBtn.classList.remove('active');
+  navBtn.classList.add(acertou ? 'correto' : 'errado');
+  if (idx === current) navBtn.classList.add('active');
+
+  updateScore();
+}
+
+function toggleFund(idx) {
+  const box = document.getElementById('fund-' + idx);
+  const btn = document.getElementById('btn-fund-' + idx);
+  const visible = box.classList.contains('show');
+  box.className = visible ? 'fundamento-box' : 'fundamento-box show';
+  btn.textContent = visible ? 'Ver fundamento legal' : 'Ocultar fundamento';
+}
+
+function toggleCaqui(idx) {
+  const box = document.getElementById('caqui-' + idx);
+  const btn = document.getElementById('btn-caqui-' + idx);
+  const visible = box.classList.contains('show');
+  box.className = visible ? 'caqui-box' : 'caqui-box show';
+  btn.textContent = visible ? 'Explicação do Prof. Caqui' : 'Ocultar explicação';
+}
+
+function resetQ(idx) {
+  estado[idx] = null;
+  const alts = document.querySelectorAll(`#alts-${idx} .alt-btn`);
+  alts.forEach(b => { b.disabled = false; b.className = 'alt-btn'; });
+  document.getElementById('fb-' + idx).className = 'feedback';
+  document.getElementById('fund-' + idx).className = 'fundamento-box';
+  document.getElementById('btn-fund-' + idx).className = 'btn purple';
+  document.getElementById('btn-fund-' + idx).textContent = 'Ver fundamento legal';
+  document.getElementById('caqui-' + idx).className = 'caqui-box';
+  document.getElementById('btn-caqui-' + idx).className = 'btn caqui';
+  document.getElementById('btn-caqui-' + idx).textContent = 'Explicação do Prof. Caqui';
+  document.getElementById('btn-reset-' + idx).className = 'btn';
+  document.getElementById('status-' + idx).textContent = '';
+
+  const navBtn = document.getElementById('nav-' + idx);
+  navBtn.className = 'nav-btn' + (idx === current ? ' active' : '');
+
+  updateScore();
+}
+
+function goTo(idx) {
+  document.getElementById('card-' + current).classList.remove('visible');
+  document.getElementById('nav-' + current).classList.remove('active');
+  current = idx;
+  document.getElementById('card-' + current).classList.add('visible');
+  const navBtn = document.getElementById('nav-' + current);
+  navBtn.classList.add('active');
+  updatePagination();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function navPage(dir) {
+  const next = current + dir;
+  if (next >= 0 && next < QUESTOES.length) goTo(next);
+}
+
+function updatePagination() {
+  document.getElementById('pg-info').textContent = (current + 1) + ' de ' + QUESTOES.length;
+  document.getElementById('btn-prev').disabled = current === 0;
+  document.getElementById('btn-next').disabled = current === QUESTOES.length - 1;
+}
+
+function updateScore() {
+  const respondidas = estado.filter(e => e !== null).length;
+  const acertos = estado.filter((e, i) => e === QUESTOES[i].gabarito).length;
+  const erros = respondidas - acertos;
+  document.getElementById('sc-total').textContent = respondidas;
+  document.getElementById('sc-acertos').textContent = acertos;
+  document.getElementById('sc-erros').textContent = erros;
+  const pct = Math.round((respondidas / QUESTOES.length) * 100);
+  document.getElementById('progress-fill').style.width = pct + '%';
+  document.getElementById('progress-label').textContent = respondidas + ' de ' + QUESTOES.length + ' respondidas';
+}
+
+init();
+</script>
+</body>
+</html>
